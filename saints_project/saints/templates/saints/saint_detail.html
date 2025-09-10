@@ -1,0 +1,90 @@
+{% extends "saints/base.html" %}
+
+{% block title %}{{ saint.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="background: linear-gradient(to bottom, #fff8f0, #fff4e6); border-radius: 20px;">
+    <div class="card shadow-sm border-0 rounded-4 mb-5 saint-detail-card">
+        {% if saint.image %}
+            <div class="card-img-top-wrapper rounded-top-4 bg-light d-flex justify-content-center align-items-center p-2">
+                <img src="{{ saint.image.url }}" class="card-img-top" alt="{{ saint.name }}">
+            </div>
+        {% endif %}
+        <div class="card-body">
+            <h2 class="card-title mb-3" style="color: #6b4226; font-weight: 700;">{{ saint.name }}</h2>
+            {% if saint.feastday %}
+                <p class="text-muted"><strong>Fête :</strong> {{ saint.feastday }}</p>
+            {% endif %}
+            {% if saint.category %}
+                <p class="text-muted"><strong>Catégorie :</strong> {{ saint.category }}</p>
+            {% endif %}
+            <p class="card-text">{{ saint.biography|safe }}</p>
+
+            <h3 class="mt-4" style="color: #6b4226; font-weight: 600;">Commentaires</h3>
+            {% for comment in comments %}
+                <div class="card mb-2 p-3 shadow-sm rounded-3">
+                    <strong>{{ comment.user.username }}</strong> 
+                    <small class="text-muted">{{ comment.created_at|date:"d M Y H:i" }}</small>
+                    <p>{{ comment.content }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">Aucun commentaire pour l’instant.</p>
+            {% endfor %}
+
+            {% if user.is_authenticated %}
+                <form method="post" class="mt-3">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-warning fw-bold rounded-pill shadow-sm">Poster</button>
+                </form>
+            {% else %}
+                <p class="mt-3">Vous devez <a href="{% url 'login' %}" class="fw-bold text-decoration-none text-primary">vous connecter</a> pour commenter.</p>
+            {% endif %}
+
+            <a href="{% url 'saint_list' %}" class="btn btn-secondary mt-4 fw-bold rounded-pill shadow-sm">← Retour à la liste</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.card-img-top-wrapper {
+    width: 100%;
+    background-color: #f8f4ed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+.card-img-top-wrapper img {
+    width: 100%;   /* l'image prend toute la largeur du conteneur */
+    height: auto;  /* conserve le ratio naturel */
+    display: block;
+    object-fit: contain; /* assure que rien n'est coupé */
+    transition: transform 0.3s;
+}
+
+.card-img-top-wrapper img:hover {
+    transform: scale(1.05);
+}
+
+.saint-detail-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s forwards;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-warning:hover, .btn-secondary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+</style>
+{% endblock %}

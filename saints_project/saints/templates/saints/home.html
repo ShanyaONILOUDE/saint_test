@@ -1,0 +1,132 @@
+{% extends "saints/base_public.html" %}
+{% load static %}
+
+{% block content %}
+
+{% load static %}
+
+<!-- Bouton Activer/Désactiver le son -->
+<div class="text-center my-4">
+    <button id="toggleSound" class="btn btn-warning shadow-lg" style="border-radius: 30px; padding: 10px 20px; font-weight: bold;">
+        🎶 Activer le son
+    </button>
+</div>
+
+<!-- Balise audio -->
+<audio id="bgMusic" loop>
+    <source src="{% static 'audio/ambiance.m4a' %}" type="audio/mpeg">
+    Votre navigateur ne supporte pas l'audio.
+</audio>
+
+<!-- Script pour gérer le son -->
+<script>
+    const btn = document.getElementById("toggleSound");
+    const music = document.getElementById("bgMusic");
+    let isPlaying = false;
+
+    btn.addEventListener("click", () => {
+        if (isPlaying) {
+            music.pause();
+            btn.textContent = "🎶 Activer le son";
+            isPlaying = false;
+        } else {
+            music.play();
+            btn.textContent = "🔇 Couper le son";
+            isPlaying = true;
+        }
+    });
+</script>
+
+<div class="container py-5" style="min-height: 80vh; background: linear-gradient(to bottom, #fff8e1, #ffe8a1); border-radius: 15px;">
+
+    <!-- Hero Section -->
+    <div class="text-center mb-5" style="animation: fadeIn 1.5s ease-in-out;">
+        <h1 class="display-3 fw-bold mb-4" style="color: #6b4226; text-shadow: 2px 2px 5px rgba(0,0,0,0.2);">
+            Histoire des Saints
+        </h1>
+        <p class="lead mb-4" style="font-size: 1.25rem; color: #5a4a3c;">
+            Découvrez les vies fascinantes des saints à travers les siècles, plongez dans leur foi, leurs actions et laissez-vous inspirer par leur exemple.
+        </p>
+        <a href="{% url 'saint_list' %}" class="btn btn-lg btn-warning shadow-lg" style="font-weight: bold; color: #fff; padding: 15px 30px; border-radius: 50px; transition: transform 0.3s;">
+            Explorer les saints
+        </a>
+        <p class="mt-3" style="color: #5a4a3c;">Connectez-vous pour recevoir votre inspiration quotidienne !</p>
+        <div class="mt-5">
+            <img src="{% static 'images/a.jpg' %}" alt="Illustration Saints" class="img-fluid" style="max-width: 600px; border-radius: 15px; box-shadow: 0 15px 25px rgba(0,0,0,0.3); transform: scale(1); transition: transform 0.5s;">
+        </div>
+    </div>
+
+    <!-- Pourquoi ce site ? -->
+    <div class="text-center mb-5 p-4" style="background-color: #fff3cd; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); animation: slideIn 1.5s ease-in-out;">
+        <h2 style="color: #6b4226;">Pourquoi ce site ?</h2>
+        <p style="color: #856404; font-size: 1.1rem;">
+            « J’ai créé ce site parce que je crois que chacun a besoin d’inspiration et de repères pour avancer dans sa vie. 
+            Les saints sont des modèles de foi, de courage et de générosité, des personnes qui ont choisi d’aimer et de servir malgré les défis. 
+            Mon inspiration vient de <strong>Saint Carlo Acutis</strong>, un jeune qui a su unir sa passion pour la technologie à son amour pour Dieu, montrant que la foi et l’innovation peuvent marcher main dans la main. 
+            À travers ce site, je souhaite partager la vie des saints pour que chacun puisse se sentir accompagné, encouragé et touché par leur exemple. »
+        </p>
+        <p style="color: #856404; font-size: 1.1rem; font-style: italic;">
+            Que ce site guide chacun de nous vers la lumière et le courage pour aimer et servir.
+        </p>
+    </div>
+
+    <!-- Aperçu Saint du jour avec animation pulse -->
+    {% if saint_today %}
+    <div class="card mb-5 shadow-sm saint-today" style="border-radius: 15px; animation: fadeIn 2s ease-in-out;">
+        <div class="row g-0">
+            {% if saint_today.image %}
+            <div class="col-md-4">
+                <img src="{{ saint_today.image.url }}" class="img-fluid rounded-start" alt="{{ saint_today.name }}" style="border-radius: 15px; animation: pulse 3s infinite;">
+            </div>
+            {% endif %}
+            <div class="col-md-8">
+                <div class="card-body">
+                    <h3 class="card-title" style="color: #6b4226;">
+                        <span class="badge bg-warning text-dark me-2">Saint du jour</span>{{ saint_today.name }}
+                    </h3>
+                    <p class="card-text">{{ saint_today.biography|truncatewords:50 }}</p>
+                    <a href="{% url 'saint_detail' saint_today.slug %}" class="btn btn-outline-warning me-2">Voir la fiche complète</a>
+                    <a href="#" class="btn btn-outline-secondary">Partager</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Incitation à se connecter / créer un compte -->
+    <div class="text-center mt-5 mb-5" style="animation: fadeIn 2s ease-in-out;">
+        <h3 style="color: #6b4226;">Rejoignez notre communauté</h3>
+        <p style="color: #5a4a3c;">
+            « Entrez dans un espace où la foi, l’inspiration et le partage prennent vie. Connectez-vous pour suivre votre saint du jour, recevoir des messages qui touchent le cœur, personnaliser votre calendrier liturgique et trouver un soutien quotidien. 
+            Ensemble, faisons grandir notre lumière intérieure et partageons l’exemple des saints pour inspirer ceux qui nous entourent. »
+        </p>
+    </div>
+
+</div>
+
+<!-- Animations CSS -->
+<style>
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes slideIn {
+    from {opacity: 0; transform: translateX(-50px);}
+    to {opacity: 1; transform: translateX(0);}
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.btn-warning:hover {
+    transform: scale(1.05);
+}
+</style>
+
+
+
+{% endblock %}

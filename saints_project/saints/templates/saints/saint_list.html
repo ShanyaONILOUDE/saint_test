@@ -1,0 +1,126 @@
+{% extends "saints/base.html" %}
+
+{% block title %}Liste des Saints{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="background: linear-gradient(to bottom, #fff8f0, #fff4e6); border-radius: 20px;">
+    <h1 class="mb-5 text-center" style="color: #6b4226; font-weight: 700;">🌟 Liste des Saints</h1>
+
+    <!-- Formulaire de recherche et filtre -->
+    <form method="get" class="mb-4 row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label fw-bold">Recherche</label>
+            <input type="text" name="q" class="form-control shadow-sm" placeholder="Rechercher par nom ou texte..." value="{{ query }}">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Catégorie</label>
+            <select name="category" class="form-select shadow-sm">
+                <option value="">Toutes les catégories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if cat == category_filter %}selected{% endif %}>{{ cat|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Date (fête)</label>
+            <input type="date" name="date" class="form-control shadow-sm" value="{{ date_str }}">
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-warning w-100 fw-bold shadow">Filtrer</button>
+        </div>
+    </form>
+
+    {% if date_display %}
+        <p class="text-muted text-center mb-4">Résultats pour la date : <strong>{{ date_display }}</strong></p>
+    {% endif %}
+
+    <!-- Liste des saints -->
+    <div class="row g-4">
+        {% for saint in saints %}
+            <div class="col-md-4 col-sm-6">
+                <div class="card h-100 shadow-sm border-0 rounded-4 saint-card">
+                    {% if saint.image %}
+                    <div class="card-img-top-wrapper rounded-top-4 bg-light d-flex justify-content-center align-items-center">
+                        <img src="{{ saint.image.url }}" class="card-img-top" alt="{{ saint.name }}">
+                    </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title" style="color: #6b4226; font-weight: 700;">{{ saint.name }}</h5>
+                        {% if saint.feastday %}
+                            <p class="card-text text-muted"><strong>Fête :</strong> {{ saint.feastday }}</p>
+                        {% endif %}
+                        <a href="{% url 'saint_detail' saint.slug %}" class="btn btn-warning mt-auto fw-bold rounded-pill shadow-sm">Voir détails</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-center text-muted">Aucun saint trouvé pour ces critères.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+/* Cartes avec effet hover */
+.saint-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+/* Image entière visible, centrée et responsive */
+.card-img-top-wrapper {
+    width: 100%;
+    background-color: #f8f4ed; /* couleur douce si image plus petite */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+.card-img-top-wrapper img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 220px; /* limite la hauteur mais garde les proportions */
+    object-fit: contain;
+    transition: transform 0.3s;
+}
+
+.card-img-top-wrapper img:hover {
+    transform: scale(1.05);
+}
+
+/* Inputs et selects plus doux */
+input::placeholder {
+    color: #c7b299;
+    opacity: 1;
+}
+
+.form-control, .form-select {
+    border-radius: 12px;
+}
+
+/* Animation cartes */
+.saint-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s forwards;
+}
+
+.saint-card:nth-child(1) { animation-delay: 0.1s; }
+.saint-card:nth-child(2) { animation-delay: 0.2s; }
+.saint-card:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}

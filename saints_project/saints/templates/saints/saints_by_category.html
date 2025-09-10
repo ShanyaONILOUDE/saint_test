@@ -1,0 +1,8 @@
+<h1>Saints - {{ category|title }}</h1>
+<ul>
+{% for saint in saints %}
+    <li><a href="{% url 'saint_detail' saint.id %}">{{ saint.name }}</a></li>
+{% empty %}
+    <li>Aucun saint pour cette catégorie.</li>
+{% endfor %}
+</ul>
